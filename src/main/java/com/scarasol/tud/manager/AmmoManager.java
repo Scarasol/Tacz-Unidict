@@ -47,17 +47,12 @@ public class AmmoManager {
     public static Tuple<ResourceLocation, Boolean> getAmmo(ItemStack itemStack) {
         return DataManager.getModDataRegisterData(AmmoGetter.class)
                 .stream().map(ammoGetter -> ammoGetter.getCurrentAmmo(itemStack))
-                .filter(Objects::nonNull)
+                .flatMap(Optional::stream)
                 .findFirst().orElse(null);
     }
 
-    @Nullable
-    public static Tuple<ResourceLocation, Boolean> getCurrentAmmoFromJson(ItemStack itemStack) {
-        AmmoData ammoData = getCurrentAmmoData(itemStack);
-        if (ammoData == null) {
-            return null;
-        }
-        return ammoData.getAmmo();
+    public static Optional<Tuple<ResourceLocation, Boolean>> getCurrentAmmoFromJson(ItemStack itemStack) {
+        return Optional.ofNullable(getCurrentAmmoData(itemStack)).map(AmmoData::getAmmo);
     }
 
     @Nullable
@@ -110,17 +105,17 @@ public class AmmoManager {
         return getAmmoData(ammoId);
     }
 
-    public static Tuple<ResourceLocation, Boolean> getCurrentAmmoFromToml(ItemStack itemStack) {
+    public static Optional<Tuple<ResourceLocation, Boolean>> getCurrentAmmoFromToml(ItemStack itemStack) {
         if (!INIT) {
             init();
         }
         IGun iGun = IGun.getIGunOrNull(itemStack);
         if (iGun == null) {
-            return null;
+            return Optional.empty();
         }
         for (Map.Entry<TagKey<Item>, Tuple<ResourceLocation, Boolean>> entry : TYPE_AMMO_TAG.entrySet()) {
             if (itemStack.is(entry.getKey())) {
-                return entry.getValue();
+                return Optional.of(entry.getValue());
             }
         }
         ResourceLocation gunId = iGun.getGunId(itemStack);
@@ -131,10 +126,10 @@ public class AmmoManager {
             if (result == null) {
                 result = TYPE_AMMO.get(gunIndex.getType());
             }
-            return result;
+            return Optional.ofNullable(result);
 
         }
-        return null;
+        return Optional.empty();
     }
 
     public static void init() {

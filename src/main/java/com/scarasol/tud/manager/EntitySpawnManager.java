@@ -25,49 +25,42 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.registries.ForgeRegistries;
 
 import javax.annotation.Nullable;
-import java.util.Objects;
+import java.util.Optional;
 
 /**
  * @author Scarasol
  */
 public class EntitySpawnManager {
 
-    public static Entity spawnEntity(ServerLevel serverLevel, ResourceLocation resourceLocationId) {
-        EntityType entityType = ForgeRegistries.ENTITY_TYPES.getValue(resourceLocationId);
-        if (entityType == null) {
-            return null;
-        }
-        return entityType.create(serverLevel);
+    public static Optional<Entity> spawnEntity(ServerLevel serverLevel, ResourceLocation resourceLocationId) {
+        return Optional.ofNullable(ForgeRegistries.ENTITY_TYPES.getValue(resourceLocationId))
+                .map(type -> type.create(serverLevel));
     }
 
-    public static Entity spawnEntityByTag(ServerLevel serverLevel, ResourceLocation resourceLocationId) {
+    public static Optional<Entity> spawnEntityByTag(ServerLevel serverLevel, ResourceLocation resourceLocationId) {
         TagKey<EntityType<?>> tagKey = TagKey.create(Registries.ENTITY_TYPE, resourceLocationId);
-        EntityType entityType = ForgeRegistries.ENTITY_TYPES.tags()
+        return ForgeRegistries.ENTITY_TYPES.tags()
                 .getTag(tagKey).getRandomElement(serverLevel.getRandom())
-                .orElse(null);
-        if (entityType == null) {
-            return null;
-        }
-        return entityType.create(serverLevel);
+                .map(type -> type.create(serverLevel));
     }
 
-    public static FallingBlockEntity spawnFallingBlockEntity(ServerLevel serverLevel, ResourceLocation resourceLocationId) {
+    public static Optional<Entity> spawnFallingBlockEntity(ServerLevel serverLevel, ResourceLocation resourceLocationId) {
         Block block = ForgeRegistries.BLOCKS.getValue(resourceLocationId);
         if (block == null || block instanceof AirBlock) {
-            return null;
+            return Optional.empty();
         }
-        return ShotFallingBlockEntity.create(serverLevel, block.defaultBlockState());
+        return Optional.of(ShotFallingBlockEntity.create(serverLevel, block.defaultBlockState()));
     }
 
-    public static FallingBlockEntity spawnFallingBlockEntityByTag(ServerLevel serverLevel, ResourceLocation resourceLocationId) {
+    public static Optional<Entity> spawnFallingBlockEntityByTag(ServerLevel serverLevel, ResourceLocation resourceLocationId) {
         TagKey<Block> tagKey = TagKey.create(Registries.BLOCK, resourceLocationId);
         Block block = ForgeRegistries.BLOCKS.tags()
                 .getTag(tagKey).getRandomElement(serverLevel.getRandom())
                 .orElse(null);
         if (block == null || block instanceof AirBlock) {
-            return null;
+            return Optional.empty();
         }
-        return ShotFallingBlockEntity.create(serverLevel, block.defaultBlockState());
+        return Optional.of(ShotFallingBlockEntity.create(serverLevel, block.defaultBlockState()));
     }
 
     public static void registerEntityGetter() {
@@ -82,7 +75,7 @@ public class EntitySpawnManager {
         return DataManager.getModDataRegisterData(EntityGetter.class)
                 .stream()
                 .map(entityGetter -> entityGetter.spawnEntity(serverLevel, ammoData.getEntityId()))
-                .filter(Objects::nonNull)
+                .flatMap(Optional::stream)
                 .findFirst()
                 .orElse(null);
     }

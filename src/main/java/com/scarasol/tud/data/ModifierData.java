@@ -12,6 +12,7 @@ import net.minecraftforge.fml.loading.FMLPaths;
 
 import java.nio.file.Path;
 import java.util.Map;
+import java.util.OptionalDouble;
 
 @JsonTypeId("tacz_unidict_modifier_data")
 public record ModifierData(ResourceLocation modifierId, Map<String, Double> modifierMap) implements JsonData, SearchableModData {
@@ -34,7 +35,8 @@ public record ModifierData(ResourceLocation modifierId, Map<String, Double> modi
         return DataManager.getModDataRegisterData(ModifierGetter.class)
                 .stream()
                 .map(modifierGetter -> modifierGetter.getModifier(entity, modifierMap))
-                .filter(aDouble -> aDouble >= 0)
+                .flatMapToDouble(OptionalDouble::stream)
+                .filter(value -> value >= 0)
                 .findFirst().orElse(1.0);
     }
 }

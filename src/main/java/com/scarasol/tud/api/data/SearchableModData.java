@@ -6,7 +6,7 @@ package com.scarasol.tud.api.data;
 public interface SearchableModData extends ModData {
 
     /**
-     * @return data的ID
+     * @return the non-blank ID, which must stay stable while this entry is registered
      */
     String getId();
 }

@@ -8,31 +8,35 @@ import net.minecraft.world.entity.Mob;
 import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.Map;
+import java.util.OptionalDouble;
 
 /**
  * @author Scarasol
  */
 public class ModifierManager {
-    public static double getModifierById(Entity entity, Map<String, Double> modifierMap) {
+    public static OptionalDouble getModifierById(Entity entity, Map<String, Double> modifierMap) {
         ResourceLocation entityId = ForgeRegistries.ENTITY_TYPES.getKey(entity.getType());
-        return modifierMap.getOrDefault(entityId.toString(), -1.0);
+        Double modifier = modifierMap.get(entityId.toString());
+        return modifier == null ? OptionalDouble.empty() : OptionalDouble.of(modifier);
     }
 
-    public static double getModifierByTag(Entity entity, Map<String, Double> modifierMap) {
+    public static OptionalDouble getModifierByTag(Entity entity, Map<String, Double> modifierMap) {
         return modifierMap.entrySet().stream()
                 .filter(e -> {
                     ResourceLocation rl = ResourceLocation.tryParse(e.getKey());
                     return rl != null && entity.getType().is(TagKey.create(Registries.ENTITY_TYPE, rl));
                 })
-                .map(Map.Entry::getValue)
-                .findFirst()
-                .orElse(-1.0);
+                .mapToDouble(Map.Entry::getValue)
+                .findFirst();
     }
 
-    public static double getModifierByMobType(Entity entity, Map<String, Double> modifierMap) {
+    public static OptionalDouble getModifierByMobType(Entity entity, Map<String, Double> modifierMap) {
         if (entity instanceof Mob mob) {
-            return modifierMap.getOrDefault(mob.getMobType().toString().toLowerCase(), -1.0);
+            Double modifier = modifierMap.get(mob.getMobType().toString().toLowerCase());
+            if (modifier != null) {
+                return OptionalDouble.of(modifier);
+            }
         }
-        return -1;
+        return OptionalDouble.empty();
     }
 }

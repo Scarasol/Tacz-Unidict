@@ -3,6 +3,7 @@ package com.scarasol.tud.util.data;
 import com.scarasol.tud.api.data.ModData;
 
 import java.util.*;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
@@ -27,6 +28,10 @@ public class DataRegister<T extends ModData> implements Iterable<T> {
 
     public void register(T value) {
         deque.push(value);
+    }
+
+    protected final void removeMatching(Predicate<? super T> predicate) {
+        deque.removeIf(predicate);
     }
 
     public int getIndex() {

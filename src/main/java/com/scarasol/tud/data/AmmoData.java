@@ -62,6 +62,7 @@ public class AmmoData implements JsonData, SearchableModData {
         return ammoId;
     }
 
+    /** Sets the ID during construction, before registration. */
     public void setAmmoId(ResourceLocation ammoId) {
         this.ammoId = ammoId;
     }

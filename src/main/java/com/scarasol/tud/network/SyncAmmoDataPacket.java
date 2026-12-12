@@ -13,7 +13,6 @@ import net.minecraftforge.network.NetworkEvent;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.function.Supplier;
 
@@ -22,8 +21,6 @@ public record SyncAmmoDataPacket(GunPackSync.Part part) {
         List<JsonData> data = new ArrayList<>();
         data.addAll(DataManager.getModDataRegisterData(GunData.class));
         data.addAll(DataManager.getModDataRegisterData(AmmoData.class));
-        // Replay oldest first to preserve the server's last-registration-wins lookup.
-        Collections.reverse(data);
         String json = ModGson.INSTANCE.gson().toJson(data.toArray(JsonData[]::new));
         return GunPackSync.compressAndSplit(json.getBytes(StandardCharsets.UTF_8))
                 .stream().map(SyncAmmoDataPacket::new).toList();
